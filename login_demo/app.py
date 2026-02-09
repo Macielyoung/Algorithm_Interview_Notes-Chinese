@@ -1,8 +1,12 @@
 import random
 import time
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 
 app = Flask(__name__)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
 
 # In-memory store for OTPs
 # Format: {phone_number: {'code': '123456', 'expires_at': timestamp}}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Verification Login</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .container { max-width: 400px; margin: 0 auto; border: 1px solid #ccc; padding: 20px; border-radius: 5px; }
+        input[type="text"] { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; margin-bottom: 10px; }
+        button:disabled { background-color: #cccccc; }
+        .message { margin-top: 10px; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Login</h2>
+        <div id="message-box" class="message" style="display:none;"></div>
+
+        <div style="margin-bottom: 15px;">
+            <label for="phone" style="display: block; margin-bottom: 5px;">Phone Number:</label>
+            <input type="text" id="phone" placeholder="Enter phone number">
+            <button id="send-code-btn" onclick="sendCode()">Send Verification Code</button>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label for="code" style="display: block; margin-bottom: 5px;">Verification Code:</label>
+            <input type="text" id="code" placeholder="Enter 6-digit code">
+            <button id="login-btn" onclick="login()">Login</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendCode() {
+            const phone = document.getElementById('phone').value;
+            const msgBox = document.getElementById('message-box');
+
+            if (!phone) {
+                showMessage('Please enter a phone number', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/send_code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // For demo purposes, we show the code directly!
+                    showMessage(`Code sent! (Demo Code: ${data.code})`, 'success');
+                    // Auto-fill for convenience if desired, but let's make user copy-paste or read it
+                    console.log('Received code:', data.code);
+                } else {
+                    showMessage(data.error || 'Failed to send code', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+        }
+
+        async function login() {
+            const phone = document.getElementById('phone').value;
+            const code = document.getElementById('code').value;
+
+            if (!phone || !code) {
+                showMessage('Please enter phone and code', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone, code: code })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('Login successful! Token: ' + data.token, 'success');
+                } else {
+                    showMessage(data.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error', 'error');
+            }
+        }
+
+        function showMessage(msg, type) {
+            const box = document.getElementById('message-box');
+            box.textContent = msg;
+            box.className = 'message ' + type;
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
